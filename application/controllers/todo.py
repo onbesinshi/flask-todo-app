@@ -1,3 +1,4 @@
+
 # -*- coding: utf-8 -*-
 
 import flask
@@ -20,12 +21,13 @@ def index():
     if request.method == 'POST':
         title = _form["title"]
         td = Todo(title=title)
+
         try:
             td.store_to_db()
             flash("add task successfully!")
             return redirect(url_for('todo.index'))
         except Exception as e:
-            print e
+            print(e)
             flash("fail to add task!")
 
     return render_template('index.html', todo=todo)
@@ -34,8 +36,10 @@ def index():
 @todo_bp.route('/<int:todo_id>/del')
 def del_todo(todo_id):
     todo = Todo.query.filter_by(id=todo_id).first()
+
     if todo:
         todo.delete_todo()
+
     flash("delete task successfully")
     return redirect(url_for('todo.index'))
 
@@ -50,6 +54,7 @@ def edit(todo_id):
         ).update({
             Todo.title: request.form['title']
         })
+
         db.session.commit()
         flash("update successfully!")
         return redirect(url_for('todo.index'))
@@ -60,6 +65,7 @@ def edit(todo_id):
 @todo_bp.route('/<int:todo_id>/done')
 def done(todo_id):
     todo = Todo.query.filter_by(id=todo_id).first()
+
     if todo:
         Todo.query.filter_by(id=todo_id).update({Todo.status: True})
         db.session.commit()
@@ -71,6 +77,7 @@ def done(todo_id):
 @todo_bp.route('/<int:todo_id>/redo')
 def redo(todo_id):
     todo = Todo.query.filter_by(id=todo_id).first()
+
     if todo:
         Todo.query.filter_by(id=todo_id).update({Todo.status: False})
         flash("redo successfully!")
@@ -80,5 +87,5 @@ def redo(todo_id):
 
 
 @todo_bp.errorhandler(404)
-def page_not_found():
+def page_not_found(error):
     return render_template('404.html'), 404
